@@ -9,7 +9,8 @@
     right: { codes: ['ArrowRight', 'Slash'], keys: ['/'] },
     plunger: { codes: ['Space'], keys: [' '] },
     pause: { codes: ['KeyP'], keys: ['p', 'P'] },
-    restart: { codes: ['Enter', 'NumpadEnter'], keys: ['Enter'] }
+    restart: { codes: ['Enter', 'NumpadEnter'], keys: ['Enter'] },
+    mute: { codes: ['KeyS'], keys: ['s', 'S'] }
   };
 
   function actionFor(e) {

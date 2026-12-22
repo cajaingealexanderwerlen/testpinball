@@ -25,7 +25,9 @@
   var maxTipSpeed = Math.max.apply(null, TABLE.flippers.map(P.flipperTipSpeed));
 
   var plunger = TABLE.plunger;
-  var game = P.createGameState(0);
+  var game = P.createGameState(P.loadHighScore());
+  var audio = P.createAudio(globalThis.AudioContext || globalThis.webkitAudioContext,
+    function () { return game.muted; });
   var charge = 0;
   var heldTime = 0;
   var plungerWasDown = true; // exige soltar Espacio antes de poder cargar de nuevo
@@ -37,6 +39,7 @@
     ball.vy = 0;
     charge = 0;
     heldTime = 0;
+    stillTime = 0;
     plungerWasDown = true;
   }
 
@@ -53,7 +56,7 @@
       } else {
         ball.vx = 0;
         ball.vy = -P.launchSpeed(plunger, charge);
-        P.launch(game);
+        if (P.launch(game)) audio.play('launch');
       }
     }
     plungerWasDown = down;
@@ -62,6 +65,25 @@
 
   // Si la bola vuelve a quedar quieta en el fondo del carril (lanzamiento débil),
   // el plunger la recoge y se puede lanzar de nuevo.
+  // Antiatasco (spec, Risks): si la bola va a menos de STUCK_SPEED px/s durante
+  // STUCK_SECONDS en 'playing', se le da un pequeño empuje hacia abajo.
+  var STUCK_SPEED = 5;
+  var STUCK_SECONDS = 3;
+  var STUCK_NUDGE = 150; // px/s
+  var stillTime = 0;
+
+  function updateAntiStuck(dt) {
+    if (Math.hypot(ball.vx, ball.vy) < STUCK_SPEED) {
+      stillTime += dt;
+      if (stillTime >= STUCK_SECONDS) {
+        ball.vy += STUCK_NUDGE;
+        stillTime = 0;
+      }
+    } else {
+      stillTime = 0;
+    }
+  }
+
   function ballRestedInLane() {
     return ball.x > 555 && ball.y >= plunger.y - 0.5 &&
       Math.abs(ball.vx) < 20 && Math.abs(ball.vy) < 20;
@@ -92,17 +114,25 @@
       var b = TABLE.bumpers[i];
       vx = ball.vx; vy = ball.vy;
       hit = P.collideCircleCircle(ball, R, b, 1, b.kick);
-      if (wasApproaching(vx, vy, hit)) P.addScore(game, b.points);
+      if (wasApproaching(vx, vy, hit)) {
+        P.addScore(game, b.points);
+        audio.play('bumper');
+      }
     }
     for (i = 0; i < TABLE.slingshots.length; i++) {
       var s = TABLE.slingshots[i];
       vx = ball.vx; vy = ball.vy;
       hit = P.collideCircleSegment(ball, R, s.a, s.b, 1, s.kick);
-      if (wasApproaching(vx, vy, hit)) P.addScore(game, s.points);
+      if (wasApproaching(vx, vy, hit)) {
+        P.addScore(game, s.points);
+        audio.play('slingshot');
+      }
     }
   }
 
   function update(dt) {
+    if (!flipperStates[0].pressed && input.pressed.left) audio.play('flipper');
+    if (!flipperStates[1].pressed && input.pressed.right) audio.play('flipper');
     flipperStates[0].pressed = input.pressed.left;
     flipperStates[1].pressed = input.pressed.right;
 
@@ -129,18 +159,65 @@
       }
       P.limitSpeed(ball, TABLE.maxBallSpeed);
     }
+    updateAntiStuck(dt);
+
     if (ball.y > TABLE.drainY) {
       P.loseBall(game);
+      if (game.phase === 'gameover') P.saveHighScore(game.highScore);
+      audio.play(game.phase === 'gameover' ? 'gameover' : 'lost');
       placeBallAtPlunger();
     } else if (ballRestedInLane() && P.recallBall(game)) {
       placeBallAtPlunger();
     }
   }
 
-  input.on('pause', function () { P.togglePause(game); });
+  // El AudioContext se crea tras el primer gesto (política de autoplay).
+  window.addEventListener('keydown', function () { audio.unlock(); });
+  input.on('mute', function () { P.toggleMute(game); render(); });
+
+  input.on('pause', function () { P.togglePause(game); render(); });
   input.on('restart', function () {
     if (P.restart(game)) placeBallAtPlunger();
+    render();
   });
+
+  // HUD en la zona libre bajo el arco superior.
+  function drawHud() {
+    var cx = WIDTH / 2;
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#9a9ad0';
+    ctx.font = '16px sans-serif';
+    ctx.fillText('RÉCORD ' + Math.max(game.highScore, game.score), cx, 48);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 44px sans-serif';
+    ctx.fillText(String(game.score), cx, 94);
+    for (var i = 0; i < P.BALLS_PER_GAME; i++) {
+      ctx.beginPath();
+      ctx.arc(cx + (i - 1) * 24, 118, 7, 0, Math.PI * 2);
+      if (i < game.ballsLeft) {
+        ctx.fillStyle = '#e8ecff';
+        ctx.fill();
+      } else {
+        ctx.strokeStyle = '#5a5a9a';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+    }
+  }
+
+  function drawMuteIndicator() {
+    if (!game.muted) return;
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#9a9ad0';
+    ctx.font = '14px sans-serif';
+    ctx.fillText('SILENCIADO (S)', WIDTH / 2, 142);
+  }
+
+  var announceEl = document.getElementById('announce');
+  function announce() {
+    var text = game.phase === 'gameover' ? 'GAME OVER' : game.phase === 'paused' ? 'PAUSA' : '';
+    if (announceEl && announceEl.textContent !== text) announceEl.textContent = text;
+  }
 
   function drawOverlay() {
     if (game.phase !== 'paused' && game.phase !== 'gameover') return;
@@ -196,7 +273,10 @@
     P.drawFlippers(ctx, TABLE, flipperStates, P.FLIPPER_HALF_WIDTH);
     drawPlunger();
     drawBall();
+    drawHud();
+    drawMuteIndicator();
     drawOverlay();
+    announce();
   }
 
   function frame(now) {
@@ -217,6 +297,36 @@
     render();
     rafId = requestAnimationFrame(frame);
   }
+
+  // Hook de pruebas: estado de solo lectura y avance determinista sin reloj.
+  function getState() {
+    return {
+      phase: game.phase,
+      score: game.score,
+      ballsLeft: game.ballsLeft,
+      highScore: game.highScore,
+      muted: game.muted,
+      ball: { x: ball.x, y: ball.y, vx: ball.vx, vy: ball.vy },
+      flippers: flipperStates.map(function (f) { return { angle: f.angle }; })
+    };
+  }
+
+  // Avanza n pasos fijos de simulación y redibuja.
+  function step(n) {
+    n = Math.max(0, Math.floor(Number(n) || 0));
+    for (var i = 0; i < n; i++) update(FIXED_DT);
+    render();
+  }
+
+  // Detiene el bucle de requestAnimationFrame para que los tests sean deterministas.
+  function pauseLoop() {
+    if (rafId !== null) cancelAnimationFrame(rafId);
+    rafId = null;
+    accumulator = 0;
+    lastTime = null;
+  }
+
+  window.__pinball = Object.freeze({ getState: getState, step: step, pause: pauseLoop });
 
   render();
   rafId = requestAnimationFrame(frame);

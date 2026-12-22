@@ -75,6 +75,12 @@
     return false;
   }
 
+  // Silenciar / activar el sonido; válido en cualquier fase.
+  function toggleMute(s) {
+    s.muted = !s.muted;
+    return true;
+  }
+
   // gameover -> ready con partida nueva; conserva el récord.
   function restart(s) {
     if (s.phase !== 'gameover') return false;
@@ -94,6 +100,7 @@
     addScore: addScore,
     loseBall: loseBall,
     togglePause: togglePause,
+    toggleMute: toggleMute,
     restart: restart
   };
 

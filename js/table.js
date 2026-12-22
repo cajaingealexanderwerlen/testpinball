@@ -31,8 +31,11 @@
 
   // Mitad izquierda de las guías; la derecha se genera por espejo.
   var leftGuides = [
-    seg(10, 300, 10, 700),   // pared lateral
-    seg(10, 700, 180, 810),  // guía inferior hacia el flipper (canal exterior)
+    seg(10, 300, 10, 704),   // pared lateral
+    // Guía inferior hacia el flipper (canal exterior). Acaba en el punto tangente de
+    // la cara superior del flipper en reposo y es paralela a ella (30°), para que la
+    // bola pase de la guía al flipper sin escalón.
+    seg(10, 704, 183.5, 804),
     seg(55, 620, 55, 684),   // guía interior del canal lateral
     seg(55, 684, 165, 755)
   ];

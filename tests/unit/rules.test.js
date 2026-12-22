@@ -150,3 +150,13 @@ test('recallBall devuelve playing a ready sin perder bola', () => {
   assert.strictEqual(s.phase, 'ready');
   assert.strictEqual(s.ballsLeft, 3);
 });
+
+test('toggleMute alterna muted en cualquier fase', () => {
+  const s = R.createGameState(0);
+  assert.ok(R.toggleMute(s));
+  assert.strictEqual(s.muted, true);
+  R.startCharging(s); R.launch(s); R.togglePause(s);
+  assert.ok(R.toggleMute(s));
+  assert.strictEqual(s.muted, false);
+  assert.strictEqual(s.phase, 'paused');
+});
