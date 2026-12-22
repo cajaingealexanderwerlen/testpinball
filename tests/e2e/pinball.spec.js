@@ -18,6 +18,8 @@ const SCORING_CHARGE_STEPS = 90;
 async function openPaused(page) {
   await page.goto(URL);
   await page.evaluate(() => window.__pinball.pause());
+  // El juego exige un paso con Espacio suelto; no depender de que haya corrido un fotograma.
+  await page.evaluate(() => window.__pinball.step(1));
 }
 
 const getState = (page) => page.evaluate(() => window.__pinball.getState());
