@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80">
+<defs>
+<radialGradient id="bone" cx="32" cy="24" r="44" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fffdf2"/><stop offset="0.4" stop-color="#efe2bf"/><stop offset="0.75" stop-color="#bfa673"/><stop offset="1" stop-color="#7a6038"/></radialGradient>
+<radialGradient id="knob" cx="0.35" cy="0.3" r="0.75"><stop offset="0" stop-color="#fffdf2"/><stop offset="0.5" stop-color="#e2d0a4"/><stop offset="1" stop-color="#8a6f42"/></radialGradient>
+<radialGradient id="eye" cx="0.6" cy="0.68" r="0.7"><stop offset="0" stop-color="#4a2a18"/><stop offset="0.5" stop-color="#1a0c06"/><stop offset="1" stop-color="#050201"/></radialGradient>
+<linearGradient id="cloth" x1="18" y1="8" x2="60" y2="28" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#e4574a"/><stop offset="0.4" stop-color="#b3262a"/><stop offset="1" stop-color="#560d10"/></linearGradient>
+<radialGradient id="ember" cx="0.4" cy="0.35" r="0.6"><stop offset="0" stop-color="#ffd08a"/><stop offset="0.4" stop-color="#f0452a"/><stop offset="1" stop-color="#7a120a"/></radialGradient>
+</defs>
+<!-- Huesos cruzados -->
+<g fill="none" stroke-linecap="round"><path d="M12 65L68 17M68 65L12 17" stroke="#241608" stroke-width="10"/><path d="M12 65L68 17M68 65L12 17" stroke="#a88d5c" stroke-width="7.5"/><path d="M12 65L68 17M68 65L12 17" transform="translate(-.5 -1)" stroke="#e2d0a4" stroke-width="5"/><path d="M12 65L68 17M68 65L12 17" transform="translate(-.8 -2)" stroke="#fffdf2" stroke-width="1.5"/></g>
+<g stroke="#241608" stroke-width="1.5" fill="url(#knob)"><circle cx="8" cy="19" r="5.5"/><circle cx="14" cy="12" r="5.5"/><circle cx="66" cy="12" r="5.5"/><circle cx="72" cy="19" r="5.5"/><circle cx="8" cy="63" r="5.5"/><circle cx="14" cy="70" r="5.5"/><circle cx="66" cy="70" r="5.5"/><circle cx="72" cy="63" r="5.5"/></g>
+<!-- Cráneo -->
+<path d="M40 9C25 9 15 19 15 33c0 8 4 13 9 17 1 1 1.5 3 1.5 5v4c0 4 3 6 6 6h17c3 0 6-2 6-6v-4c0-2 .5-4 1.5-5 5-4 9-9 9-17C65 19 55 9 40 9z" transform="translate(2.5 3.5)" fill="#120702" fill-opacity=".5"/>
+<path d="M40 9C25 9 15 19 15 33c0 8 4 13 9 17 1 1 1.5 3 1.5 5v4c0 4 3 6 6 6h17c3 0 6-2 6-6v-4c0-2 .5-4 1.5-5 5-4 9-9 9-17C65 19 55 9 40 9z" fill="url(#bone)" stroke="#241608" stroke-width="2"/>
+<path d="M62 32c0 9-5 13-9 16-2 2-2 5-2 8 0 4-2 7-6 7h3c3 0 5-2 5-5v-4c0-2 1-4 2-5 5-4 8-9 8-16z" fill="#4a3214" fill-opacity=".45"/>
+<path d="M19 43q6 6 12 4M61 43q-6 6-12 4" fill="none" stroke="#6b5028" stroke-opacity=".6" stroke-width="2" stroke-linecap="round"/>
+<!-- Cuencas hundidas -->
+<path d="M22 36c0-6 4-8 8-8s8 3 7 8-4 9-8 9-7-4-7-9zM58 36c0-6-4-8-8-8s-8 3-7 8 4 9 8 9 7-4 7-9z" transform="translate(1 1.3)" fill="#fffdf2"/>
+<path d="M22 36c0-6 4-8 8-8s8 3 7 8-4 9-8 9-7-4-7-9z" fill="url(#eye)"/><path d="M58 36c0-6-4-8-8-8s-8 3-7 8 4 9 8 9 7-4 7-9z" fill="url(#eye)"/>
+<circle cx="30" cy="37" r="2.6" fill="url(#ember)"/><circle cx="50" cy="37" r="2.6" fill="url(#ember)"/>
+<path d="M40 42l-4.5 8q2 2 4.5 0 2.5 2 4.5 0z" transform="translate(.8 1)" fill="#fffdf2"/><path d="M40 42l-4.5 8q2 2 4.5 0 2.5 2 4.5 0z" fill="#120702"/>
+<!-- Dientes -->
+<path d="M27.5 55.5q12.5 4 25 0" fill="none" stroke="#3a2410" stroke-width="1.8"/><path d="M32 54v10M37 54.5V65M43 54.5V65M48 54v10" stroke="#3a2410" stroke-width="1.7"/><path d="M33.5 58v5M38.5 58.5V64M44.5 58.5V64" stroke="#fffdf2" stroke-width="1.2"/>
+<!-- Pañuelo -->
+<path d="M15.5 28q24-8 49 0-3 2-49 3z" fill="#2a1608" fill-opacity=".4"/>
+<path d="M14.5 28C17 14 27 7.5 40 7.5S63 14 65.5 28C52 21 28 21 14.5 28z" fill="url(#cloth)" stroke="#2a0a08" stroke-width="1.6"/>
+<path d="M16 26.5q24-10 48 0" fill="none" stroke="#5e0f12" stroke-width="1.5"/><path d="M22 19Q29 10 40 10" fill="none" stroke="#ffb3a0" stroke-width="2" stroke-linecap="round"/><path d="M50 11q6 4 9 11" fill="none" stroke="#3f080a" stroke-opacity=".6" stroke-width="2"/>
+<g fill="#fff3da"><circle cx="28" cy="18.5" r="1.7"/><circle cx="40" cy="15.5" r="1.9"/><circle cx="52" cy="18.5" r="1.6"/></g>
+</svg>

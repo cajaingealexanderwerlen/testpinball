@@ -19,6 +19,9 @@
 
   var FLIPPER_RESTITUTION = 0.4;
 
+  // Arte: SVG de assets/. Si alguno falla, el juego sigue (la física no depende de él).
+  var assets = P.createAssets(globalThis.Image, TABLE.assets, function () { render(); });
+
   var ball = { x: 0, y: 0, vx: 0, vy: 0 };
   var flipperStates = TABLE.flippers.map(P.createFlipperState);
   var input = P.createInput(window);
@@ -28,6 +31,7 @@
   var game = P.createGameState(P.loadHighScore());
   var audio = P.createAudio(globalThis.AudioContext || globalThis.webkitAudioContext,
     function () { return game.muted; });
+  var rolloverInside = TABLE.rollovers.map(function () { return false; });
   var charge = 0;
   var heldTime = 0;
   var plungerWasDown = true; // exige soltar Espacio antes de poder cargar de nuevo
@@ -41,6 +45,8 @@
     heldTime = 0;
     stillTime = 0;
     plungerWasDown = true;
+    rolloverInside = TABLE.rollovers.map(function () { return false; });
+    ejectCount = 0;
   }
 
   // Devuelve true mientras la bola está sujeta por el plunger (sin física).
@@ -102,8 +108,21 @@
     return hit && vx * hit.nx + vy * hit.ny < 0;
   }
 
+  // Desvíos (rad) de la expulsión de la cueva, en ciclo: evita bucles cueva-rampa-cueva.
+  var EJECT_JITTER = [0, -0.14, 0.1, -0.06, 0.16];
+  var ejectCount = 0;
+  var STANDUP_RESTITUTION = 0.6;
+  var STANDUP_KICK = 120;
+  var DROP_RESTITUTION = 0.4;
+
+  // Suena la campana si el golpe sumó un bono además de los puntos del elemento.
+  function playScore(sound, pts, base) {
+    if (pts > base) audio.play('bell');
+    else audio.play(sound);
+  }
+
   function collideAll() {
-    var i, vx, vy, hit;
+    var i, vx, vy, hit, pts;
     for (i = 0; i < TABLE.walls.length; i++) {
       P.collideCircleSegment(ball, R, TABLE.walls[i].a, TABLE.walls[i].b, TABLE.restitutionWall);
     }
@@ -128,13 +147,99 @@
         audio.play('slingshot');
       }
     }
+    // Banco de la Tripulación: la letra puntúa solo si es nueva, pero siempre rebota.
+    for (i = 0; i < TABLE.targets.length; i++) {
+      var t = TABLE.targets[i];
+      vx = ball.vx; vy = ball.vy;
+      hit = P.collideCircleSegment(ball, R, t.a, t.b, STANDUP_RESTITUTION, STANDUP_KICK);
+      if (wasApproaching(vx, vy, hit)) {
+        pts = P.hitLetter(game, t.id, t.points);
+        if (pts > t.points) audio.play('bell'); else audio.play('wood');
+      }
+    }
+    // Cañones: solo colisionan mientras están en pie.
+    for (i = 0; i < TABLE.dropTargets.length; i++) {
+      if (!game.table.dropTargets[i]) continue;
+      var d = TABLE.dropTargets[i];
+      vx = ball.vx; vy = ball.vy;
+      hit = P.collideCircleSegment(ball, R, d.a, d.b, DROP_RESTITUTION, 0);
+      if (wasApproaching(vx, vy, hit)) {
+        pts = P.hitDropTarget(game, i, d.points);
+        playScore('cannon', pts, d.points);
+      }
+    }
+  }
+
+  // Sensores sin rebote: rollovers (por borde de entrada), cueva y bocas de rampa.
+  function senseAll(h) {
+    var i, pts;
+    for (i = 0; i < TABLE.rollovers.length; i++) {
+      var inside = P.insideCircle(ball, TABLE.rollovers[i]);
+      if (inside && !rolloverInside[i]) {
+        pts = P.hitRollover(game, i, TABLE.rollovers[i].points);
+        if (pts) audio.play('bell');
+      }
+      rolloverInside[i] = inside;
+    }
+    if (P.updateSaucer(TABLE.saucer, game.table.saucer, ball, h * 1000) === 'captured') {
+      P.enterSaucer(game, TABLE.saucer.points);
+      audio.play('coins');
+      return;
+    }
+    for (i = 0; i < TABLE.ramps.length; i++) {
+      if (P.rampCanEnter(TABLE.ramps[i], ball) && P.enterRamp(game, TABLE.ramps[i].id)) {
+        audio.play('whoosh');
+        return;
+      }
+    }
+  }
+
+  function currentRamp() {
+    var layer = game.table.layer;
+    for (var i = 0; i < TABLE.ramps.length; i++) {
+      if (layer === 'ramp:' + TABLE.ramps[i].id) return TABLE.ramps[i];
+    }
+    return null;
+  }
+
+  // Un sub-paso de la bola según la capa: rampa (sin colisiones), cueva (retenida) o base.
+  function stepBall(h) {
+    var ramp = currentRamp();
+    if (ramp) {
+      game.table.rampMs += h * 1000;
+      if (P.rampStep(ramp, game.table.rampMs, ball)) {
+        if (P.exitRamp(game, ramp.id, ramp.points)) audio.play('coins');
+      }
+      return;
+    }
+    if (game.table.saucer.holding) {
+      if (P.updateSaucer(TABLE.saucer, game.table.saucer, ball, h * 1000,
+          EJECT_JITTER[ejectCount % EJECT_JITTER.length]) === 'ejected') {
+        ejectCount++;
+        audio.play('cannon');
+      }
+      return;
+    }
+    P.integrate(ball, 0, TABLE.gravity, h);
+    collideAll();
+    for (var f = 0; f < flipperStates.length; f++) {
+      P.collideFlipper(ball, R, TABLE.flippers[f], flipperStates[f], FLIPPER_RESTITUTION);
+    }
+    senseAll(h);
+    P.limitSpeed(ball, TABLE.maxBallSpeed);
   }
 
   function update(dt) {
-    if (!flipperStates[0].pressed && input.pressed.left) audio.play('flipper');
-    if (!flipperStates[1].pressed && input.pressed.right) audio.play('flipper');
-    flipperStates[0].pressed = input.pressed.left;
-    flipperStates[1].pressed = input.pressed.right;
+    // El flipper superior comparte tecla con el derecho; el sonido suena una vez por lado.
+    var soundLeft = false, soundRight = false;
+    for (var q = 0; q < flipperStates.length; q++) {
+      var want = TABLE.flippers[q].side === 'left' ? input.pressed.left : input.pressed.right;
+      if (!flipperStates[q].pressed && want) {
+        if (TABLE.flippers[q].side === 'left') soundLeft = true; else soundRight = true;
+      }
+      flipperStates[q].pressed = want;
+    }
+    if (soundLeft || soundRight) audio.play('flipper');
 
     if (game.phase === 'paused') return;
 
@@ -152,14 +257,11 @@
       for (var f = 0; f < flipperStates.length; f++) {
         P.updateFlipper(TABLE.flippers[f], flipperStates[f], h);
       }
-      P.integrate(ball, 0, TABLE.gravity, h);
-      collideAll();
-      for (f = 0; f < flipperStates.length; f++) {
-        P.collideFlipper(ball, R, TABLE.flippers[f], flipperStates[f], FLIPPER_RESTITUTION);
-      }
-      P.limitSpeed(ball, TABLE.maxBallSpeed);
+      stepBall(h);
     }
-    updateAntiStuck(dt);
+    // Retenida en la cueva o en una rampa, la bola no cuenta como atascada.
+    if (game.table.layer !== 'base' || game.table.saucer.holding) stillTime = 0;
+    else updateAntiStuck(dt);
 
     if (ball.y > TABLE.drainY) {
       P.loseBall(game);
@@ -181,36 +283,43 @@
     render();
   });
 
-  // HUD en la zona libre bajo el arco superior.
+  // HUD pirata sobre el tablón de assets/marco.svg (récord, puntaje, bolas y letras).
+  var HUD_FONT = '"Trebuchet MS", Verdana, sans-serif'; // cifras alineadas (Georgia usa cifras antiguas)
   function drawHud() {
     var cx = WIDTH / 2;
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#9a9ad0';
-    ctx.font = '16px sans-serif';
-    ctx.fillText('RÉCORD ' + Math.max(game.highScore, game.score), cx, 48);
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 44px sans-serif';
-    ctx.fillText(String(game.score), cx, 94);
+    ctx.fillStyle = '#e8c97a';
+    ctx.font = 'bold 14px ' + HUD_FONT;
+    ctx.fillText('RÉCORD ' + Math.max(game.highScore, game.score), cx, 76);
+    ctx.fillStyle = '#fff3c4';
+    ctx.font = 'bold 40px ' + HUD_FONT;
+    ctx.fillText(String(game.score), cx, 116);
     for (var i = 0; i < P.BALLS_PER_GAME; i++) {
       ctx.beginPath();
-      ctx.arc(cx + (i - 1) * 24, 118, 7, 0, Math.PI * 2);
+      ctx.arc(cx + (i - 1) * 24, 134, 6, 0, Math.PI * 2);
       if (i < game.ballsLeft) {
         ctx.fillStyle = '#e8ecff';
         ctx.fill();
       } else {
-        ctx.strokeStyle = '#5a5a9a';
+        ctx.strokeStyle = '#a07a3a';
         ctx.lineWidth = 2;
         ctx.stroke();
       }
     }
+    // Letras P-I-R-A-T-A encendidas
+    ctx.font = 'bold 17px ' + HUD_FONT;
+    P.LETTER_IDS.forEach(function (id, k) {
+      ctx.fillStyle = game.table.letters[id] ? '#ffd34d' : 'rgba(224, 176, 64, 0.28)';
+      ctx.fillText('PIRATA'.charAt(k), cx + (k - 2.5) * 22, 162);
+    });
   }
 
   function drawMuteIndicator() {
     if (!game.muted) return;
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#9a9ad0';
-    ctx.font = '14px sans-serif';
-    ctx.fillText('SILENCIADO (S)', WIDTH / 2, 142);
+    ctx.fillStyle = '#ffe9a8';
+    ctx.font = '13px ' + HUD_FONT;
+    ctx.fillText('SILENCIADO (S)', WIDTH / 2, 215);
   }
 
   var announceEl = document.getElementById('announce');
@@ -235,7 +344,11 @@
   function drawPlunger() {
     // Varilla que se comprime bajo el carril según la carga.
     var top = plunger.y + R + 4 + 12 * charge;
-    ctx.fillStyle = '#c9c9ff';
+    var rod = ctx.createLinearGradient(plunger.x - 8, 0, plunger.x + 8, 0);
+    rod.addColorStop(0, '#f4e3b0');
+    rod.addColorStop(0.45, '#c8923a');
+    rod.addColorStop(1, '#5a3b17');
+    ctx.fillStyle = rod;
     ctx.fillRect(plunger.x - 8, top, 16, HEIGHT - 4 - top);
     // Indicador de carga sobre el fondo del carril.
     if (game.phase === 'charging') {
@@ -244,35 +357,87 @@
     }
   }
 
+  // Bola esférica: sombra proyectada, degradado con brillo especular y luz de borde.
+  // En una rampa está elevada: más grande y con la sombra más lejos.
   function drawBall() {
-    var g = ctx.createRadialGradient(ball.x - 3, ball.y - 3, 1, ball.x, ball.y, R);
+    var lift = game.table.layer === 'base' ? 0 : 1;
+    var rr = R * (1 + 0.12 * lift);
+    var bx = ball.x - 3 * lift;
+    var by = ball.y - 5 * lift;
+    // Sombra
+    ctx.fillStyle = 'rgba(0, 0, 0, ' + (0.38 - 0.1 * lift) + ')';
+    ctx.beginPath();
+    ctx.ellipse(ball.x + 4 + 5 * lift, ball.y + 5 + 8 * lift, rr * 0.95, rr * 0.8, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Cuerpo
+    var g = ctx.createRadialGradient(bx - rr * 0.35, by - rr * 0.4, rr * 0.1, bx, by, rr);
     g.addColorStop(0, '#ffffff');
-    g.addColorStop(1, '#9aa4c8');
+    g.addColorStop(0.35, '#dfe6f5');
+    g.addColorStop(0.8, '#7f8aa8');
+    g.addColorStop(1, '#3d4663');
     ctx.fillStyle = g;
     ctx.beginPath();
-    ctx.arc(ball.x, ball.y, R, 0, Math.PI * 2);
+    ctx.arc(bx, by, rr, 0, Math.PI * 2);
     ctx.fill();
+    // Brillo especular y luz rebotada
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+    ctx.beginPath();
+    ctx.ellipse(bx - rr * 0.32, by - rr * 0.38, rr * 0.28, rr * 0.18, -0.6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 220, 160, 0.35)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.arc(bx, by, rr - 1, Math.PI * 0.2, Math.PI * 0.8);
+    ctx.stroke();
   }
 
   placeBallAtPlunger();
 
+  // La capa estática (fondo, rieles, barriles...) se pre-renderiza una sola vez y se
+  // vuelve a generar solo cuando termina de cargar otra imagen.
+  var staticLayer = null;
+  var staticKey = -1;
+  function drawStaticLayer() {
+    var key = assets.loadedCount();
+    if (!staticLayer) {
+      try {
+        staticLayer = document.createElement('canvas');
+        staticLayer.width = WIDTH;
+        staticLayer.height = HEIGHT;
+      } catch (e) {
+        staticLayer = null;
+      }
+    }
+    if (!staticLayer) { P.drawStatic(ctx, TABLE, assets); return; }
+    if (key !== staticKey) {
+      var sctx = staticLayer.getContext('2d');
+      sctx.clearRect(0, 0, WIDTH, HEIGHT);
+      sctx.fillStyle = '#3d2410';
+      sctx.fillRect(0, 0, WIDTH, HEIGHT);
+      P.drawStatic(sctx, TABLE, assets);
+      staticKey = key;
+    }
+    ctx.drawImage(staticLayer, 0, 0);
+  }
+
   function render() {
     ctx.clearRect(0, 0, WIDTH, HEIGHT);
 
-    var bg = ctx.createLinearGradient(0, 0, 0, HEIGHT);
-    bg.addColorStop(0, '#1b1b3a');
-    bg.addColorStop(1, '#0d0d1f');
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, WIDTH, HEIGHT);
-
-    ctx.strokeStyle = '#3a3a7a';
-    ctx.lineWidth = 4;
-    ctx.strokeRect(2, 2, WIDTH - 4, HEIGHT - 4);
-
-    P.drawTable(ctx, TABLE);
+    drawStaticLayer();
+    P.drawDynamic(ctx, TABLE, assets, game.table);
     P.drawFlippers(ctx, TABLE, flipperStates, P.FLIPPER_HALF_WIDTH);
     drawPlunger();
-    drawBall();
+    // La capa elevada de las rampas pasa por encima de la bola en la base,
+    // y por debajo cuando la bola va por la rampa.
+    if (game.table.layer === 'base') {
+      drawBall();
+      P.drawRamps(ctx, TABLE, game.table);
+    } else {
+      P.drawRamps(ctx, TABLE, game.table);
+      drawBall();
+    }
+    P.drawFrame(ctx, TABLE, assets);
+    P.drawLetters(ctx, TABLE, assets, game.table);
     drawHud();
     drawMuteIndicator();
     drawOverlay();
@@ -307,7 +472,12 @@
       highScore: game.highScore,
       muted: game.muted,
       ball: { x: ball.x, y: ball.y, vx: ball.vx, vy: ball.vy },
-      flippers: flipperStates.map(function (f) { return { angle: f.angle }; })
+      flippers: flipperStates.map(function (f) { return { angle: f.angle }; }),
+      rollovers: game.table.rollovers.slice(),
+      letters: Object.assign({}, game.table.letters),
+      dropTargets: game.table.dropTargets.slice(),
+      saucer: { holding: game.table.saucer.holding, msLeft: game.table.saucer.msLeft },
+      layer: game.table.layer
     };
   }
 

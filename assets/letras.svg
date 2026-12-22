@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="216" height="72" viewBox="0 0 216 72">
+<defs>
+<linearGradient id="rimOff" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9a6"/><stop offset="0.35" stop-color="#c8923a"/><stop offset="1" stop-color="#4d2f0b"/></linearGradient>
+<linearGradient id="woodOff" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#573115"/><stop offset="0.5" stop-color="#38200c"/><stop offset="1" stop-color="#231206"/></linearGradient>
+<linearGradient id="ivory" x1="0" y1="8" x2="0" y2="27" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fffbe6"/><stop offset="1" stop-color="#ffd77a"/></linearGradient>
+<linearGradient id="rimOn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.4" stop-color="#ffe27a"/><stop offset="1" stop-color="#c07a10"/></linearGradient>
+<radialGradient id="faceOn" cx="0.42" cy="0.36" r="0.75"><stop offset="0" stop-color="#fffbd8"/><stop offset="0.45" stop-color="#ffdc5c"/><stop offset="1" stop-color="#ee9f1c"/></radialGradient>
+<radialGradient id="halo" cx="18" cy="18" r="18" gradientUnits="userSpaceOnUse"><stop offset="0.6" stop-color="#ffd54a" stop-opacity="0.95"/><stop offset="0.85" stop-color="#ffb52a" stop-opacity="0.4"/><stop offset="1" stop-color="#ffb52a" stop-opacity="0"/></radialGradient>
+<g id="off"><rect x="3" y="4" width="32" height="31.5" rx="6" fill="#0d0501" fill-opacity=".6"/><rect x="1.5" y="1.5" width="32" height="32" rx="6" fill="url(#rimOff)" stroke="#2a1505"/><rect x="4.5" y="4.5" width="26" height="26" rx="3.5" fill="url(#woodOff)"/><path d="M5 29V8q0-3 3-3H30" fill="none" stroke="#120702" stroke-opacity=".75" stroke-width="1.6"/><path d="M6 13.5H29M6 22H29" stroke="#1d0d04" stroke-opacity=".5"/><path d="M6 14.5H29M6 23H29" stroke="#b07a40" stroke-opacity=".25"/></g>
+<g id="on"><rect width="36" height="36" rx="9" fill="url(#halo)"/><rect x="2.5" y="2.5" width="31" height="31" rx="6" fill="url(#rimOn)" stroke="#a86608"/><rect x="5" y="5" width="26" height="26" rx="3.5" fill="url(#faceOn)"/><path d="M6 12q0-6 6-6H28q-14 2-22 12z" fill="#fff" fill-opacity=".6"/></g>
+</defs>
+<g font-family="Georgia, 'Times New Roman', serif" font-weight="bold" font-size="25" text-anchor="middle">
+<!-- Fila 0: apagadas -->
+<g transform="translate(0 0)"><use href="#off"/><text x="19.3" y="28.3" fill="#0d0501">P</text><text x="17.4" y="25.7" fill="#fffbe6">P</text><text x="18" y="26.5" fill="url(#ivory)">P</text></g>
+<g transform="translate(36 0)"><use href="#off"/><text x="19.3" y="28.3" fill="#0d0501">I</text><text x="17.4" y="25.7" fill="#fffbe6">I</text><text x="18" y="26.5" fill="url(#ivory)">I</text></g>
+<g transform="translate(72 0)"><use href="#off"/><text x="19.3" y="28.3" fill="#0d0501">R</text><text x="17.4" y="25.7" fill="#fffbe6">R</text><text x="18" y="26.5" fill="url(#ivory)">R</text></g>
+<g transform="translate(108 0)"><use href="#off"/><text x="19.3" y="28.3" fill="#0d0501">A</text><text x="17.4" y="25.7" fill="#fffbe6">A</text><text x="18" y="26.5" fill="url(#ivory)">A</text></g>
+<g transform="translate(144 0)"><use href="#off"/><text x="19.3" y="28.3" fill="#0d0501">T</text><text x="17.4" y="25.7" fill="#fffbe6">T</text><text x="18" y="26.5" fill="url(#ivory)">T</text></g>
+<g transform="translate(180 0)"><use href="#off"/><text x="19.3" y="28.3" fill="#0d0501">A</text><text x="17.4" y="25.7" fill="#fffbe6">A</text><text x="18" y="26.5" fill="url(#ivory)">A</text></g>
+<!-- Fila 1: encendidas -->
+<g transform="translate(0 36)"><use href="#on"/><text x="19" y="27.8" fill="#fff6c0">P</text><text x="17.4" y="25.8" fill="#4a1c04">P</text><text x="18" y="26.5" fill="#7a2408">P</text></g>
+<g transform="translate(36 36)"><use href="#on"/><text x="19" y="27.8" fill="#fff6c0">I</text><text x="17.4" y="25.8" fill="#4a1c04">I</text><text x="18" y="26.5" fill="#7a2408">I</text></g>
+<g transform="translate(72 36)"><use href="#on"/><text x="19" y="27.8" fill="#fff6c0">R</text><text x="17.4" y="25.8" fill="#4a1c04">R</text><text x="18" y="26.5" fill="#7a2408">R</text></g>
+<g transform="translate(108 36)"><use href="#on"/><text x="19" y="27.8" fill="#fff6c0">A</text><text x="17.4" y="25.8" fill="#4a1c04">A</text><text x="18" y="26.5" fill="#7a2408">A</text></g>
+<g transform="translate(144 36)"><use href="#on"/><text x="19" y="27.8" fill="#fff6c0">T</text><text x="17.4" y="25.8" fill="#4a1c04">T</text><text x="18" y="26.5" fill="#7a2408">T</text></g>
+<g transform="translate(180 36)"><use href="#on"/><text x="19" y="27.8" fill="#fff6c0">A</text><text x="17.4" y="25.8" fill="#4a1c04">A</text><text x="18" y="26.5" fill="#7a2408">A</text></g>
+</g>
+</svg>

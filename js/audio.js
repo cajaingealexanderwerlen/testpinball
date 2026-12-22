@@ -10,9 +10,26 @@
     slingshot: [{ type: 'sawtooth', f0: 330, f1: 220,  dur: 0.07, gain: 0.12 }],
     launch:    [{ type: 'sawtooth', f0: 120, f1: 520,  dur: 0.30, gain: 0.16 }],
     lost:      [{ type: 'triangle', f0: 400, f1: 90,   dur: 0.55, gain: 0.22 }],
-    gameover:  [{ type: 'square',   f0: 330, f1: 330,  dur: 0.18, gain: 0.14 },
-                { type: 'square',   f0: 262, f1: 262,  dur: 0.18, gain: 0.14, delay: 0.2 },
-                { type: 'square',   f0: 196, f1: 120,  dur: 0.50, gain: 0.14, delay: 0.4 }]
+    // Melodía corta de game over: frase descendente en modo menor, estilo canción de taberna.
+    gameover:  [{ type: 'square',   f0: 330, f1: 330,  dur: 0.20, gain: 0.14 },
+                { type: 'square',   f0: 294, f1: 294,  dur: 0.20, gain: 0.14, delay: 0.22 },
+                { type: 'square',   f0: 262, f1: 262,  dur: 0.20, gain: 0.14, delay: 0.44 },
+                { type: 'square',   f0: 247, f1: 247,  dur: 0.20, gain: 0.14, delay: 0.66 },
+                { type: 'square',   f0: 220, f1: 220,  dur: 0.30, gain: 0.14, delay: 0.88 },
+                { type: 'triangle', f0: 220, f1: 110,  dur: 0.70, gain: 0.18, delay: 1.2 }],
+    // Efectos de la mesa pirata
+    cannon:    [{ type: 'sawtooth', f0: 170, f1: 38,   dur: 0.38, gain: 0.30 },
+                { type: 'square',   f0: 70,  f1: 28,   dur: 0.30, gain: 0.26 }],
+    coins:     [{ type: 'sine',     f0: 1318, f1: 1318, dur: 0.10, gain: 0.14 },
+                { type: 'sine',     f0: 1760, f1: 1760, dur: 0.10, gain: 0.14, delay: 0.07 },
+                { type: 'sine',     f0: 2093, f1: 2093, dur: 0.16, gain: 0.14, delay: 0.14 }],
+    wood:      [{ type: 'triangle', f0: 240, f1: 110,  dur: 0.07, gain: 0.26 },
+                { type: 'square',   f0: 900, f1: 400,  dur: 0.03, gain: 0.06 }],
+    bell:      [{ type: 'sine',     f0: 880,  f1: 880,  dur: 0.55, gain: 0.18 },
+                { type: 'sine',     f0: 1760, f1: 1760, dur: 0.38, gain: 0.08 },
+                { type: 'sine',     f0: 2640, f1: 2640, dur: 0.22, gain: 0.04 }],
+    whoosh:    [{ type: 'sawtooth', f0: 200, f1: 1400, dur: 0.40, gain: 0.07 },
+                { type: 'triangle', f0: 300, f1: 1800, dur: 0.35, gain: 0.05, delay: 0.05 }]
   };
 
   // `AudioContextCtor`: constructor de AudioContext (o undefined si no existe).

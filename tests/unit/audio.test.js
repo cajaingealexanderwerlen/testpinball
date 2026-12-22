@@ -47,11 +47,38 @@ test('sin silenciar, cada efecto crea al menos un oscilador', () => {
   assert.strictEqual(counts.started, counts.oscillators);
 });
 
-test('los seis efectos de la spec existen', () => {
+test('existen los efectos de la spec 01 y los piratas de la spec 02', () => {
   const audio = createAudio(undefined, () => false);
-  ['flipper', 'bumper', 'slingshot', 'launch', 'lost', 'gameover'].forEach((n) => {
+  ['flipper', 'bumper', 'slingshot', 'launch', 'lost', 'gameover',
+    'cannon', 'coins', 'wood', 'bell', 'whoosh'].forEach((n) => {
     assert.ok(audio.effects.includes(n), n);
   });
+});
+
+test('cada evento pirata nuevo crea al menos un oscilador si no está silenciado', () => {
+  ['cannon', 'coins', 'wood', 'bell', 'whoosh', 'gameover'].forEach((name) => {
+    const { FakeAudioContext, counts } = makeFake();
+    const audio = createAudio(FakeAudioContext, () => false);
+    audio.unlock();
+    assert.strictEqual(audio.play(name), true, name);
+    assert.ok(counts.oscillators >= 1, `${name} no creó osciladores`);
+  });
+});
+
+test('la melodía de game over tiene varias notas', () => {
+  const { FakeAudioContext, counts } = makeFake();
+  const audio = createAudio(FakeAudioContext, () => false);
+  audio.unlock();
+  audio.play('gameover');
+  assert.ok(counts.oscillators >= 5);
+});
+
+test('los eventos piratas silenciados no crean osciladores', () => {
+  const { FakeAudioContext, counts } = makeFake();
+  const audio = createAudio(FakeAudioContext, () => true);
+  audio.unlock();
+  ['cannon', 'coins', 'wood', 'bell', 'whoosh'].forEach((n) => assert.strictEqual(audio.play(n), false));
+  assert.strictEqual(counts.oscillators, 0);
 });
 
 test('el AudioContext no se crea hasta unlock()', () => {

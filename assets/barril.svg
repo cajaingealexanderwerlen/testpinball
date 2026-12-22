@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+<defs>
+<linearGradient id="side" x1="4" y1="0" x2="60" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#8a5628"/><stop offset="0.25" stop-color="#b07438"/><stop offset="0.6" stop-color="#5e3717"/><stop offset="1" stop-color="#241204"/></linearGradient>
+<linearGradient id="hoop" x1="4" y1="0" x2="60" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#6c757e"/><stop offset="0.22" stop-color="#e6ecf0"/><stop offset="0.45" stop-color="#7c858e"/><stop offset="0.75" stop-color="#3b4249"/><stop offset="1" stop-color="#1a1e22"/></linearGradient>
+<linearGradient id="rim" x1="12" y1="6" x2="52" y2="52" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffffff"/><stop offset="0.2" stop-color="#cdd5db"/><stop offset="0.45" stop-color="#7d868f"/><stop offset="0.6" stop-color="#a9b2ba"/><stop offset="1" stop-color="#30363c"/></linearGradient>
+<linearGradient id="rimIn" x1="14" y1="8" x2="50" y2="50" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#23282d"/><stop offset="0.5" stop-color="#6d767f"/><stop offset="1" stop-color="#e9eff3"/></linearGradient>
+<radialGradient id="lid" cx="25" cy="20" r="32" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#d99a55"/><stop offset="0.5" stop-color="#a56a32"/><stop offset="1" stop-color="#5f3817"/></radialGradient>
+<radialGradient id="ao" cx="34" cy="31" r="21" gradientUnits="userSpaceOnUse"><stop offset="0.68" stop-color="#120601" stop-opacity="0"/><stop offset="1" stop-color="#120601" stop-opacity="0.8"/></radialGradient>
+<linearGradient id="gold" x1="25" y1="21" x2="39" y2="35" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff6c8"/><stop offset="0.35" stop-color="#f0c452"/><stop offset="1" stop-color="#7d5010"/></linearGradient>
+<radialGradient id="dome" cx="29.5" cy="25" r="8" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fffce8"/><stop offset="0.35" stop-color="#f4cc60"/><stop offset="1" stop-color="#9a6516"/></radialGradient>
+<clipPath id="lidc"><circle cx="32" cy="28" r="21"/></clipPath>
+</defs>
+<!-- Costado del barril (altura visible bajo la tapa) -->
+<path d="M5.2 27V35.5a26.8 26.8 0 0 0 53.6 0V27z" fill="#160a03"/>
+<path d="M6 27V35.5a26 26 0 0 0 52 0V27z" fill="url(#side)"/>
+<path d="M56.6 33.6L57.1 42.2M54.1 39.8L54.5 48.5M50 45L50.4 53.9M44.8 49.1L45 58M38.6 51.6L38.7 60.6M32 52.5L32 61.5M25.4 51.6L25.3 60.6M19.3 49.1L19 58M14 45L13.6 53.9M9.9 39.8L9.5 48.5M7.4 33.6L6.9 42.2" stroke="#1d0d04" stroke-width="1.2" stroke-opacity=".8"/>
+<path d="M6.8 32.6a25.2 25.2 0 0 0 50.4 0" fill="none" stroke="url(#hoop)" stroke-width="2.6"/>
+<!-- Aro superior biselado -->
+<g transform="translate(1.6 .4) scale(.95)">
+<circle cx="32" cy="28" r="27.5" fill="#14181c"/>
+<circle cx="32" cy="28" r="26.8" fill="url(#rim)"/>
+<circle cx="32" cy="28" r="22.2" fill="url(#rimIn)"/>
+<circle cx="56.8" cy="28.6" r="1.5" fill="#1b1f24"/><circle cx="56.4" cy="28" r="1.1" fill="#f4f8fb"/><circle cx="53.5" cy="40.8" r="1.5" fill="#1b1f24"/><circle cx="53.1" cy="40.2" r="1.1" fill="#f4f8fb"/><circle cx="44.6" cy="49.7" r="1.5" fill="#1b1f24"/><circle cx="44.2" cy="49.1" r="1.1" fill="#f4f8fb"/><circle cx="32.4" cy="53" r="1.5" fill="#1b1f24"/><circle cx="32" cy="52.4" r="1.1" fill="#f4f8fb"/><circle cx="20.2" cy="49.7" r="1.5" fill="#1b1f24"/><circle cx="19.8" cy="49.1" r="1.1" fill="#f4f8fb"/><circle cx="11.3" cy="40.8" r="1.5" fill="#1b1f24"/><circle cx="10.9" cy="40.2" r="1.1" fill="#f4f8fb"/><circle cx="8" cy="28.6" r="1.5" fill="#1b1f24"/><circle cx="7.6" cy="28" r="1.1" fill="#f4f8fb"/><circle cx="11.3" cy="16.4" r="1.5" fill="#1b1f24"/><circle cx="10.9" cy="15.8" r="1.1" fill="#f4f8fb"/><circle cx="20.2" cy="7.5" r="1.5" fill="#1b1f24"/><circle cx="19.8" cy="6.9" r="1.1" fill="#f4f8fb"/><circle cx="32.4" cy="4.2" r="1.5" fill="#1b1f24"/><circle cx="32" cy="3.6" r="1.1" fill="#f4f8fb"/><circle cx="44.6" cy="7.5" r="1.5" fill="#1b1f24"/><circle cx="44.2" cy="6.9" r="1.1" fill="#f4f8fb"/><circle cx="53.5" cy="16.4" r="1.5" fill="#1b1f24"/><circle cx="53.1" cy="15.8" r="1.1" fill="#f4f8fb"/>
+<!-- Tapa hundida de tablones -->
+<g clip-path="url(#lidc)"><circle cx="32" cy="28" r="21" fill="url(#lid)"/>
+<path d="M18.5 5V52M25.5 5V52M32.5 5V52M39.5 5V52M46.5 5V52" stroke="#2c1506" stroke-width="1.5"/><path d="M19.8 5V52M26.8 5V52M33.8 5V52M40.8 5V52M47.8 5V52" stroke="#f0b878" stroke-opacity=".5" stroke-width=".8"/>
+<path d="M22 8q1 10 0 20M29 34q1 8 0 14M36.5 6q-1 8 0 12M43.5 26q1 10 0 18M15 20q1 8 0 16" fill="none" stroke="#4a2810" stroke-opacity=".5" stroke-width=".8"/>
+<circle cx="32" cy="28" r="21" fill="url(#ao)"/><path d="M11 30a21 21 0 0 1 21-23" fill="none" stroke="#120601" stroke-opacity=".6" stroke-width="4"/></g>
+<!-- Tapón dorado -->
+<circle cx="33.5" cy="30.5" r="9" fill="#120601" fill-opacity=".5"/>
+<circle cx="32" cy="28" r="8.5" fill="#4a2c08"/><circle cx="32" cy="28" r="7.8" fill="url(#gold)"/><circle cx="32" cy="28" r="5.3" fill="url(#dome)"/>
+<ellipse cx="29.8" cy="25.6" rx="2" ry="1.2" fill="#fff" transform="rotate(-40 29.8 25.6)"/>
+<!-- Brillo especular del aro -->
+<path d="M9.6 18.5A24.6 24.6 0 0 1 24 4.8" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="1.8" stroke-linecap="round"/>
+</g>
+</svg>

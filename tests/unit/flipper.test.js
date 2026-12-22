@@ -51,7 +51,7 @@ test('el flipper derecho sube en sentido contrario al izquierdo', () => {
 });
 
 test('una bola golpeada por un flipper en movimiento sale más rápido que al impactar', () => {
-  [left, right].forEach((def) => {
+  TABLE.flippers.forEach((def) => {
     const st = P.createFlipperState(def);
     st.pressed = true;
     // Punto a 60 px del pivote sobre el flipper en reposo, y normal hacia arriba.
@@ -78,7 +78,7 @@ test('una bola golpeada por un flipper en movimiento sale más rápido que al im
 });
 
 test('una bola a maxBallSpeed no atraviesa un flipper en reposo', () => {
-  [left, right].forEach((def) => {
+  TABLE.flippers.forEach((def) => {
     const st = P.createFlipperState(def);
     const seg = P.flipperSegment(def, st);
     const mid = { x: (seg.a.x + seg.b.x) / 2, y: (seg.a.y + seg.b.y) / 2 };
@@ -91,7 +91,7 @@ test('una bola a maxBallSpeed no atraviesa un flipper en reposo', () => {
 });
 
 test('una bola a maxBallSpeed no atraviesa un flipper que sube', () => {
-  [left, right].forEach((def) => {
+  TABLE.flippers.forEach((def) => {
     const st = P.createFlipperState(def);
     st.pressed = true;
     const seg = P.flipperSegment(def, st);
@@ -102,4 +102,15 @@ test('una bola a maxBallSpeed no atraviesa un flipper que sube', () => {
       assert.ok(ball.y < def.pivot.y + def.length, `${def.side}: la bola cruzó el flipper (frame ${i})`);
     }
   });
+});
+
+test('hay 3 flippers y el superior se mueve igual que el derecho', () => {
+  assert.strictEqual(TABLE.flippers.length, 3);
+  const upper = TABLE.flippers[2];
+  assert.strictEqual(upper.upper, true);
+  assert.strictEqual(upper.side, 'right');
+  const st = P.createFlipperState(upper);
+  st.pressed = true;
+  for (let i = 0; i < 60; i++) P.updateFlipper(upper, st, DT);
+  assert.strictEqual(st.angle, upper.upAngle);
 });
