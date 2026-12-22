@@ -1,0 +1,13 @@
+{
+  "name": "pinball",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pinball jugable en el navegador, de forma local",
+  "scripts": {
+    "test": "node --test tests/unit",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1"
+  }
+}
