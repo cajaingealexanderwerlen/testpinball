@@ -9,10 +9,15 @@ const HIGHSCORE_KEY = 'pinball:v1:highscore';
 // Ángulos de los flippers (js/table.js).
 const LEFT = { rest: Math.PI / 6, up: -Math.PI / 6 };
 const RIGHT = { rest: (5 * Math.PI) / 6, up: (7 * Math.PI) / 6 };
+// Índices de flippers en getState().flippers: izquierdo, derecho inferior y superior.
+const UPPER_ANGLES = RIGHT; // el superior se mueve como el derecho
 
 // Pasos de carga del plunger con los que la bola, sin tocar los flippers,
 // golpea un bumper antes de drenar (la simulación es determinista).
 const SCORING_CHARGE_STEPS = 90;
+
+// Pasos de carga con los que la bola, sin tocar los flippers, entra a la Rampa del Galeón.
+const GALEON_CHARGE_STEPS = 100;
 
 /** Abre el juego, detiene el bucle y devuelve la página lista para usar step(). */
 async function openPaused(page) {
@@ -75,31 +80,32 @@ test('se sirve sin servidor ni recursos externos (solo peticiones file://)', asy
 });
 
 const FLIPPER_KEYS = [
-  { name: '←', key: 'ArrowLeft', idx: 0, angles: LEFT },
-  { name: 'Z', key: 'KeyZ', idx: 0, angles: LEFT },
-  { name: '→', key: 'ArrowRight', idx: 1, angles: RIGHT },
-  { name: '/', key: 'Slash', idx: 1, angles: RIGHT }
+  { name: '←', key: 'ArrowLeft', idxs: [0], angles: LEFT },
+  { name: 'Z', key: 'KeyZ', idxs: [0], angles: LEFT },
+  { name: '→', key: 'ArrowRight', idxs: [1, 2], angles: RIGHT },
+  { name: '/', key: 'Slash', idxs: [1, 2], angles: RIGHT }
 ];
+const REST_ANGLES = [LEFT.rest, RIGHT.rest, UPPER_ANGLES.rest];
 
 for (const f of FLIPPER_KEYS) {
-  test(`mantener ${f.name} sube su flipper y soltarlo lo baja`, async ({ page }) => {
+  test(`mantener ${f.name} sube sus flippers y soltarlo los baja`, async ({ page }) => {
     await openPaused(page);
-    const other = 1 - f.idx;
-    const otherRest = f.idx === 0 ? RIGHT.rest : LEFT.rest;
+    const others = [0, 1, 2].filter((i) => !f.idxs.includes(i));
 
     let s = await getState(page);
-    expect(s.flippers[f.idx].angle).toBeCloseTo(f.angles.rest, 5);
+    expect(s.flippers).toHaveLength(3);
+    for (const i of f.idxs) expect(s.flippers[i].angle).toBeCloseTo(f.angles.rest, 5);
 
     await page.keyboard.down(f.key);
     await step(page, 30);
     s = await getState(page);
-    expect(s.flippers[f.idx].angle).toBeCloseTo(f.angles.up, 5);
-    expect(s.flippers[other].angle).toBeCloseTo(otherRest, 5); // el otro no se mueve
+    for (const i of f.idxs) expect(s.flippers[i].angle).toBeCloseTo(f.angles.up, 5);
+    for (const i of others) expect(s.flippers[i].angle).toBeCloseTo(REST_ANGLES[i], 5); // los demás no se mueven
 
     await page.keyboard.up(f.key);
     await step(page, 30);
     s = await getState(page);
-    expect(s.flippers[f.idx].angle).toBeCloseTo(f.angles.rest, 5);
+    for (const i of f.idxs) expect(s.flippers[i].angle).toBeCloseTo(f.angles.rest, 5);
   });
 }
 
@@ -234,4 +240,61 @@ test('step(n) es determinista: mismas entradas, mismo getState()', async ({ brow
   const b = await run();
   expect(a).toEqual(b);
   expect(a.phase !== 'ready' || a.ballsLeft < 3).toBe(true); // la partida sí avanzó
+});
+
+test('la mesa pirata arranca con todo apagado y la capa en base', async ({ page }) => {
+  await openPaused(page);
+  const s = await getState(page);
+  expect(s.rollovers).toEqual([false, false, false]);
+  expect(s.letters).toEqual({ P: false, I: false, R: false, A: false, T: false, A2: false });
+  expect(s.dropTargets).toEqual([true, true, true]);
+  expect(s.saucer).toEqual({ holding: false, msLeft: 0 });
+  expect(s.layer).toBe('base');
+});
+
+test('se puede completar una rampa: la capa pasa a ramp:galeon y vuelve a base al salir', async ({ page }) => {
+  await openPaused(page);
+  await step(page, 1);
+  await page.keyboard.down('Space');
+  await step(page, GALEON_CHARGE_STEPS);
+  await page.keyboard.up('Space');
+  await step(page, 1);
+
+  // Avanza hasta entrar a la rampa y luego hasta salir de ella.
+  const result = await page.evaluate(() => {
+    const pb = window.__pinball;
+    let entered = null, scoreIn = 0, n = 0;
+    while (pb.getState().phase === 'playing' && n < 8000) {
+      pb.step(1); n++;
+      const s = pb.getState();
+      if (entered === null && s.layer !== 'base') { entered = s.layer; scoreIn = s.score; }
+      if (entered !== null && s.layer === 'base') return { entered, scoreIn, scoreOut: s.score };
+    }
+    return { entered, scoreIn, scoreOut: null };
+  });
+  expect(result.entered).toBe('ramp:galeon');
+  expect(result.scoreOut).toBe(result.scoreIn + 750);
+  expect((await getState(page)).layer).toBe('base');
+});
+
+test('la cueva retiene la bola (saucer.holding) y la libera', async ({ page }) => {
+  await openPaused(page);
+  await step(page, 1);
+  await page.keyboard.down('Space');
+  await step(page, GALEON_CHARGE_STEPS); // la salida del Galeón cae en la cueva
+  await page.keyboard.up('Space');
+  await step(page, 1);
+  const r = await page.evaluate(() => {
+    const pb = window.__pinball;
+    let held = 0, wasHolding = false, n = 0;
+    while (pb.getState().phase === 'playing' && n < 8000) {
+      pb.step(1); n++;
+      const s = pb.getState();
+      if (s.saucer.holding) { held++; wasHolding = true; }
+      else if (wasHolding) return { held, released: true };
+    }
+    return { held, released: false };
+  });
+  expect(r.held).toBeGreaterThan(100); // ~1 s a 120 Hz
+  expect(r.released).toBe(true);
 });

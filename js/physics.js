@@ -181,6 +181,111 @@
     return def.angularSpeed * def.length;
   }
 
+  // --- Sensores, saucer y rampas ---------------------------------------
+
+  // true si el centro de la bola está dentro del círculo { x, y, r } (sin rebote).
+  function insideCircle(ball, c) {
+    var dx = ball.x - c.x;
+    var dy = ball.y - c.y;
+    return dx * dx + dy * dy <= c.r * c.r;
+  }
+
+  function createSaucerState() {
+    return { holding: false, msLeft: 0 };
+  }
+
+  // Cueva del Tesoro. Si la bola cae dentro, la retiene `def.holdMs` (quieta en el
+  // centro) y luego la expulsa con `def.ejectSpeed` en `def.ejectAngle`. La bola sale
+  // justo fuera del radio del saucer, para no volver a capturarse de inmediato.
+  // `angleOffset` (opcional, rad) desvía la expulsión; el juego lo varía de forma
+  // determinista para que la bola no repita siempre la misma trayectoria.
+  // Muta bola y estado. Devuelve 'captured' | 'ejected' | null.
+  function updateSaucer(def, state, ball, dtMs, angleOffset) {
+    if (!state.holding) {
+      if (!insideCircle(ball, def)) return null;
+      state.holding = true;
+      state.msLeft = def.holdMs;
+      ball.x = def.x;
+      ball.y = def.y;
+      ball.vx = 0;
+      ball.vy = 0;
+      return 'captured';
+    }
+    ball.x = def.x;
+    ball.y = def.y;
+    ball.vx = 0;
+    ball.vy = 0;
+    state.msLeft -= dtMs;
+    if (state.msLeft > 0) return null;
+    var ang = def.ejectAngle + (angleOffset || 0);
+    var ux = Math.cos(ang);
+    var uy = Math.sin(ang);
+    state.holding = false;
+    state.msLeft = 0;
+    ball.x = def.x + ux * (def.r + 1);
+    ball.y = def.y + uy * (def.r + 1);
+    ball.vx = ux * def.ejectSpeed;
+    ball.vy = uy * def.ejectSpeed;
+    return 'ejected';
+  }
+
+  function pathLength(path) {
+    var len = 0;
+    for (var i = 1; i < path.length; i++) {
+      len += Math.hypot(path[i].x - path[i - 1].x, path[i].y - path[i - 1].y);
+    }
+    return len;
+  }
+
+  // Punto a distancia `d` del inicio de la polilínea (acotada), con la tangente (tx, ty).
+  function pathPoint(path, d) {
+    var rest = Math.max(0, d);
+    for (var i = 1; i < path.length; i++) {
+      var sx = path[i].x - path[i - 1].x;
+      var sy = path[i].y - path[i - 1].y;
+      var sl = Math.hypot(sx, sy);
+      if (sl <= EPS) continue;
+      if (rest <= sl || i === path.length - 1) {
+        var t = Math.min(1, rest / sl);
+        return { x: path[i - 1].x + sx * t, y: path[i - 1].y + sy * t, tx: sx / sl, ty: sy / sl };
+      }
+      rest -= sl;
+    }
+    return { x: path[0].x, y: path[0].y, tx: 0, ty: 1 };
+  }
+
+  // ¿La bola entra por la boca de la rampa? Debe estar dentro del círculo y moverse
+  // hacia `entry.dir` al menos a `entry.minSpeed` px/s.
+  function rampCanEnter(ramp, ball) {
+    var e = ramp.entry;
+    if (!insideCircle(ball, e)) return false;
+    var along = ball.vx * e.dir.x + ball.vy * e.dir.y;
+    return along >= (e.minSpeed || 0);
+  }
+
+  // Coloca la bola en la rampa tras `elapsedMs` de recorrido. Sin gravedad ni
+  // colisiones: la capa elevada ignora la base. Devuelve true al llegar a la salida
+  // (la bola queda en la boca de salida con `exitSpeed` en la dirección del último tramo).
+  function rampStep(ramp, elapsedMs, ball) {
+    var len = pathLength(ramp.path);
+    var f = Math.min(1, Math.max(0, elapsedMs / ramp.travelMs));
+    var p = pathPoint(ramp.path, len * f);
+    ball.x = p.x;
+    ball.y = p.y;
+    var speed = len / (ramp.travelMs / 1000);
+    if (f >= 1) {
+      var last = ramp.path[ramp.path.length - 1]; // exacto, sin error de redondeo
+      ball.x = last.x;
+      ball.y = last.y;
+      ball.vx = p.tx * ramp.exitSpeed;
+      ball.vy = p.ty * ramp.exitSpeed;
+      return true;
+    }
+    ball.vx = p.tx * speed;
+    ball.vy = p.ty * speed;
+    return false;
+  }
+
   // --- Plunger ----------------------------------------------------------
 
   // Carga (0..maxCharge) tras mantener el plunger `heldTime` segundos.
@@ -197,6 +302,13 @@
   }
 
   var api = {
+    insideCircle: insideCircle,
+    createSaucerState: createSaucerState,
+    updateSaucer: updateSaucer,
+    pathLength: pathLength,
+    pathPoint: pathPoint,
+    rampCanEnter: rampCanEnter,
+    rampStep: rampStep,
     plungerCharge: plungerCharge,
     launchSpeed: launchSpeed,
     FLIPPER_HALF_WIDTH: FLIPPER_HALF_WIDTH,
